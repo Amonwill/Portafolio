@@ -1,33 +1,18 @@
 <template>
   <nav class="navbar">
-    <button class="burger" @click="toggleMenu" aria-label="Open Menu">
+    <button class="burger" @click="menuOpen = !menuOpen" aria-label="Open Menu" :aria-expanded="menuOpen">
       <span></span><span></span><span></span>
     </button>
 
     <div class="nav-links" :class="{ open: menuOpen }">
-      <a href="#home"
-         :class="{ active: currentSection === 'home' }"
-         @click.prevent="scrollToSection('home')">Home</a>
-
-      <a href="#aboutme"
-         :class="{ active: currentSection === 'aboutme' }"
-         @click.prevent="scrollToSection('aboutme')">About Me</a>
-
-      <a href="#projects"
-         :class="{ active: currentSection === 'projects' }"
-         @click.prevent="scrollToSection('projects')">Projects</a>
-
-      <a href="#technology"
-         :class="{ active: currentSection === 'technology' }"
-         @click.prevent="scrollToSection('technology')">Technologies</a>
-
-      <a href="#certificates"
-         :class="{ active: currentSection === 'certificates' }"
-         @click.prevent="scrollToSection('certificates')">Certificates</a>
-
-      <a href="#contact"
-         :class="{ active: currentSection === 'contact' }"
-         @click.prevent="scrollToSection('contact')">Contact</a>
+      <a
+        v-for="item in NAV_ITEMS"
+        :key="item.id"
+        :href="`#${item.id}`"
+        :class="{ active: currentSection === item.id }"
+        :aria-current="currentSection === item.id ? 'true' : undefined"
+        @click.prevent="goTo(item.id)"
+      >{{ item.label }}</a>
     </div>
 
     <div class="navbar-right">
@@ -35,11 +20,11 @@
         {{ currentLang === 'en' ? 'ES' : 'EN' }}
       </button>
 
-      <a href="https://github.com/Amonwill" target="_blank" class="github-btn">GitHub</a>
+      <a href="https://github.com/Amonwill" target="_blank" rel="noopener" class="github-btn">GitHub</a>
 
       <div class="dark-toggle">
         <label class="switch">
-          <input type="checkbox" :checked="isDark" @change="toggleTheme" />
+          <input type="checkbox" :checked="isDark" @change="toggleTheme" aria-label="Toggle dark mode" />
           <span class="slider">
             <span v-if="isDark" class="mode-icon">🌙</span>
             <span v-else class="mode-icon">☀️</span>
@@ -52,5 +37,36 @@
   </nav>
 </template>
 
-<script lang="ts" src="./Navbar.ts"></script>
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useGoogleTranslate } from '../../composables/useGoogleTranslate'
+import { useScrollSpy } from '../../composables/useScrollSpy'
+import { useTheme } from '../../composables/useTheme'
+import { NAV_ITEMS, type SectionId } from '../../config/sections'
+import { scrollToSection } from '../../utils/dom'
+
+const menuOpen = ref(false)
+const { isDark, init: initTheme, toggleTheme } = useTheme()
+const { currentLang, init: initTranslate, toggleLanguage } = useGoogleTranslate()
+const currentSection = useScrollSpy(NAV_ITEMS.map((item) => item.id))
+
+const goTo = (id: SectionId) => {
+  scrollToSection(id)
+  currentSection.value = id
+  menuOpen.value = false
+}
+
+const handleResize = () => {
+  if (window.innerWidth > 900) menuOpen.value = false
+}
+
+onMounted(() => {
+  initTheme()
+  initTranslate()
+  window.addEventListener('resize', handleResize)
+})
+
+onBeforeUnmount(() => window.removeEventListener('resize', handleResize))
+</script>
+
 <style scoped src="./Navbar.css"></style>

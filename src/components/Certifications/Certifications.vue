@@ -1,5 +1,5 @@
 <template>
-  <section id="certificates" class="certifications-section">
+  <section :id="SECTIONS.certificates" class="certifications-section">
     <div class="section-header">
       <p class="section-eyebrow">Credentials</p>
       <h1 class="main-title">Certifications</h1>
@@ -76,7 +76,7 @@
           :key="cert._id"
           class="cert-card card-hover-effect"
           :class="{ 'is-disabled': !cert.visual }"
-          @click="cert.visual ? abrirModal(cert) : null"
+          @click="cert.visual && abrirModal(cert)"
         >
           <div class="cert-img-banner" :class="{ 'cert-img-banner--pdf': cert.visual?.type === 'pdf' }">
             <img
@@ -116,11 +116,11 @@
 
   <Teleport to="body">
     <div v-if="certificadoSeleccionado" class="cert-modal-overlay" @click="cerrarModal">
-      <div class="cert-modal-content" @click.stop>
-        <button class="cert-modal-close" @click="cerrarModal"><i class="fas fa-times"></i></button>
+      <div class="cert-modal-content" role="dialog" aria-modal="true" :aria-label="certificadoSeleccionado.title" @click.stop>
+        <button class="cert-modal-close" aria-label="Close" @click="cerrarModal"><i class="fas fa-times"></i></button>
         
         <img v-if="certificadoSeleccionado.visual?.type === 'image'" :src="certificadoSeleccionado.visual.src" :alt="certificadoSeleccionado.title" />
-        <iframe v-else-if="certificadoSeleccionado.visual?.type === 'pdf'" :src="certificadoSeleccionado.visual.href"></iframe>
+        <iframe v-else-if="certificadoSeleccionado.visual?.type === 'pdf'" :src="certificadoSeleccionado.visual.href" :title="certificadoSeleccionado.title"></iframe>
         
         <div class="cert-modal-info">
           <h3>{{ certificadoSeleccionado.title }}</h3>
@@ -133,5 +133,169 @@
   </Teleport>
 </template>
 
-<script lang="ts" src="./Certifications.ts"></script>
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { useWindowWidth } from '../../composables/useWindowWidth'
+import { SECTIONS } from '../../config/sections'
+import { fetchCertifications } from '../../lib/queries'
+import { urlFor } from '../../lib/sanity'
+import { setScrollLock } from '../../utils/dom'
+import type { Certification } from '../../types/sanity'
+
+type ImageVisual = { type: 'image'; src: string; aspectRatio?: number }
+type PdfVisual = { type: 'pdf'; href: string; name?: string }
+type Visual = ImageVisual | PdfVisual
+
+type BadgeView = Certification & { category: string; visual: ImageVisual | null }
+type CertView = Pick<Certification, '_id' | 'title' | 'area' | 'year' | 'description'> & {
+  category?: string
+  visual: Visual | null
+}
+
+const AREAS = [
+  'Web Development',
+  'Software Development',
+  'Data Science',
+  'Data Analytics',
+  'Artificial Intelligence',
+  'Cloud & DevOps',
+  'Databases',
+  'Cybersecurity',
+  'Project Management',
+  'Essential Skills',
+  'Other',
+]
+
+const BADGE_STEP = 12
+const CERT_STEP_MOBILE = 4
+const CERT_STEP_DESKTOP = 8
+
+const byRecency = (a: Certification, b: Certification) =>
+  new Date(b._createdAt || 0).getTime() - new Date(a._createdAt || 0).getTime()
+
+const certificateVisual = (c: Certification): Visual | null => {
+  if (c.certificateImage) return { type: 'image', src: urlFor(c.certificateImage).url() }
+  if (c.certificatePdf?.asset) {
+    return { type: 'pdf', href: c.certificatePdf.asset.url, name: c.certificatePdf.asset.originalFilename }
+  }
+  return null
+}
+
+// --- Datos ---
+const items = shallowRef<Certification[]>([])
+const width = useWindowWidth()
+
+const rawBadges = computed(() => items.value.filter((c) => c.kind === 'badge').sort(byRecency))
+
+const badges = computed<BadgeView[]>(() =>
+  rawBadges.value.map((b) => ({
+    ...b,
+    category: 'Badge',
+    visual: b.badgeImage
+      ? { type: 'image', src: urlFor(b.badgeImage).url(), aspectRatio: b.badgeAspectRatio || 1 }
+      : null,
+  })),
+)
+
+// Los badges que además tienen certificado (imagen o PDF) aparecen también en la lista de certificados.
+const badgeCertificates = computed<CertView[]>(() =>
+  rawBadges.value
+    .map((b) => ({ b, visual: certificateVisual(b) }))
+    .filter(({ visual }) => visual !== null)
+    .map(({ b, visual }) => ({
+      _id: `${b._id}-cert`,
+      title: b.title,
+      category: 'Badge',
+      area: b.area,
+      year: b.year,
+      description: b.description,
+      visual,
+    })),
+)
+
+const standaloneCertificates = computed<CertView[]>(() =>
+  items.value
+    .filter((c) => c.kind === 'certificate')
+    .sort(byRecency)
+    .map((c) => ({ ...c, category: 'Certificate', visual: certificateVisual(c) })),
+)
+
+const certificates = computed(() => [...badgeCertificates.value, ...standaloneCertificates.value])
+
+// --- Filtro por área ---
+const activeArea = ref('all')
+
+const availableAreas = computed(() => {
+  const used = new Set(certificates.value.map((c) => c.area).filter(Boolean))
+  const options = AREAS.filter((a) => used.has(a)).map((a) => ({ value: a, label: a }))
+  return options.length ? [{ value: 'all', label: 'All Areas' }, ...options] : []
+})
+
+const areaFilteredCertificates = computed(() =>
+  activeArea.value === 'all'
+    ? certificates.value
+    : certificates.value.filter((c) => c.area === activeArea.value),
+)
+
+// --- Paginación ---
+const certStep = computed(() => (width.value <= 768 ? CERT_STEP_MOBILE : CERT_STEP_DESKTOP))
+const maxBadgeCols = computed(() => (width.value <= 600 ? 2 : width.value <= 900 ? 3 : 4))
+
+const visibleBadgeCount = ref(BADGE_STEP)
+const visibleCertCount = ref(certStep.value)
+watch(certStep, (step) => {
+  visibleCertCount.value = step
+})
+
+const setArea = (value: string) => {
+  activeArea.value = value
+  visibleCertCount.value = certStep.value
+}
+
+const displayedBadges = computed(() => badges.value.slice(0, visibleBadgeCount.value))
+const hasMoreBadges = computed(() => visibleBadgeCount.value < badges.value.length)
+const hasLessBadges = computed(() => visibleBadgeCount.value > BADGE_STEP)
+const showMoreBadges = () => (visibleBadgeCount.value += BADGE_STEP)
+const showLessBadges = () =>
+  (visibleBadgeCount.value = Math.max(BADGE_STEP, visibleBadgeCount.value - BADGE_STEP))
+const badgeGridColumns = computed(() =>
+  Math.max(1, Math.min(displayedBadges.value.length || 1, maxBadgeCols.value)),
+)
+
+const displayedCertifications = computed(() =>
+  areaFilteredCertificates.value.slice(0, visibleCertCount.value),
+)
+const hasMoreCerts = computed(() => visibleCertCount.value < areaFilteredCertificates.value.length)
+const hasLessCerts = computed(() => visibleCertCount.value > certStep.value)
+const showMoreCerts = () => (visibleCertCount.value += certStep.value)
+const showLessCerts = () =>
+  (visibleCertCount.value = Math.max(certStep.value, visibleCertCount.value - certStep.value))
+
+// --- Modal ---
+const certificadoSeleccionado = ref<CertView | null>(null)
+
+const abrirModal = (cert: CertView) => {
+  certificadoSeleccionado.value = cert
+  setScrollLock(true)
+}
+const cerrarModal = () => {
+  certificadoSeleccionado.value = null
+  setScrollLock(false)
+}
+const onKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && certificadoSeleccionado.value) cerrarModal()
+}
+
+onMounted(async () => {
+  window.addEventListener('keydown', onKeydown)
+  try {
+    items.value = await fetchCertifications()
+  } catch (error) {
+    console.error('Error al cargar certificaciones desde Sanity:', error)
+  }
+})
+
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+</script>
+
 <style scoped src="./Certifications.css"></style>

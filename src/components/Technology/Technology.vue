@@ -1,5 +1,5 @@
 <template>
-  <section class="technologies-section">
+  <section :id="SECTIONS.technologies" class="technologies-section">
     <div class="section-header">
       <p class="section-eyebrow">Stack</p>
       <h1 class="main-title">Technologies</h1>
@@ -9,7 +9,6 @@
     </div>
 
     <div class="tech-cards-container">
-      <!-- Ahora cada categoría genera su propia tarjeta encapsulada -->
       <div 
         v-for="(icons, category) in groupedSkills" 
         :key="category" 
@@ -19,7 +18,7 @@
         <div class="icons-list">
           <img 
             v-for="icon in icons" 
-            :key="icon.name" 
+            :key="icon._id" 
             :src="urlFor(icon.icon).url()" 
             :alt="icon.name" 
             :title="icon.name" 
@@ -31,5 +30,30 @@
   </section>
 </template>
 
-<script lang="ts" src="./Technology.ts" />
-<style scoped src="./Technology.css" />
+<script setup lang="ts">
+import { computed, onMounted, shallowRef } from 'vue'
+import { SECTIONS } from '../../config/sections'
+import { fetchSkills } from '../../lib/queries'
+import { urlFor } from '../../lib/sanity'
+import type { Skill } from '../../types/sanity'
+
+const skills = shallowRef<Skill[]>([])
+
+const groupedSkills = computed(() => {
+  const groups: Record<string, Skill[]> = {}
+  for (const skill of skills.value) {
+    ;(groups[skill.category] ??= []).push(skill)
+  }
+  return groups
+})
+
+onMounted(async () => {
+  try {
+    skills.value = await fetchSkills()
+  } catch (error) {
+    console.error('Error al cargar tecnologías desde Sanity:', error)
+  }
+})
+</script>
+
+<style scoped src="./Technology.css"></style>

@@ -2,15 +2,56 @@
   <canvas ref="canvasRef" class="global-background" :class="{ 'is-ready': isReady }"></canvas>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
 
-const canvasRef = ref(null);
+const canvasRef = ref<HTMLCanvasElement | null>(null);
 const isReady = ref(false);
 
-let ctx, animationFrame;
-let farNodes = [];
-let nearNodes = [];
+type RGB = [number, number, number];
+
+interface Particle {
+  i: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  phase: number;
+}
+
+interface LayerConfig {
+  densityMobile: number; densityDesktop: number;
+  floorMobile: number; capMobile: number;
+  floorDesktop: number; capDesktop: number;
+  connectDistance: number;
+  parallaxMult: number;
+  mouseForce: number;
+  velocity: number;
+  radius: [number, number];
+  baseAlpha: number;
+  lineAlpha: number;
+  lineWidth: number;
+}
+
+interface Grid {
+  cells: Map<string, Particle[]>;
+  cellSize: number;
+}
+
+interface Comet {
+  x: number; y: number;
+  vx: number; vy: number;
+  trail: { x: number; y: number }[];
+  life: number;
+  maxLife: number;
+  useC1: boolean;
+}
+
+let ctx: CanvasRenderingContext2D | null = null;
+let animationFrame = 0;
+let farNodes: Particle[] = [];
+let nearNodes: Particle[] = [];
 let scrollFactor = 0;
 let lastWidth = 0;
 let lastHeight = 0;
@@ -33,18 +74,18 @@ const updateProfile = () => {
 const mouse = { x: -9999, y: -9999, active: false };
 const MOUSE_RADIUS = 170;
 
-const PALETTE = {
+const PALETTE: Record<'light' | 'dark', { c1: RGB; c2: RGB }> = {
   light: { c1: [37, 99, 235], c2: [13, 150, 104] },
   dark: { c1: [225, 29, 72], c2: [242, 85, 79] }
 };
 
-let currentC1 = [...PALETTE.light.c1];
-let currentC2 = [...PALETTE.light.c2];
-let targetC1 = [...PALETTE.light.c1];
-let targetC2 = [...PALETTE.light.c2];
+let currentC1: RGB = [...PALETTE.light.c1];
+let currentC2: RGB = [...PALETTE.light.c2];
+let targetC1: RGB = [...PALETTE.light.c1];
+let targetC2: RGB = [...PALETTE.light.c2];
 
-const lerp = (a, b, t) => a + (b - a) * t;
-const lerpColor = (from, to, t) => [
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const lerpColor = (from: RGB, to: RGB, t: number): RGB => [
   lerp(from[0], to[0], t), lerp(from[1], to[1], t), lerp(from[2], to[2], t)
 ];
 
@@ -54,12 +95,12 @@ const applyDarkModeTarget = () => {
   targetC2 = p.c2;
 };
 
-let darkModeObserver;
+let darkModeObserver: MutationObserver | undefined;
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let glowSprite = null;
+let glowSprite: HTMLCanvasElement | null = null;
 
 const buildGlowSprite = () => {
   const size = 64;
@@ -67,6 +108,7 @@ const buildGlowSprite = () => {
   off.width = size;
   off.height = size;
   const octx = off.getContext('2d');
+  if (!octx) return;
   const gradient = octx.createRadialGradient(
     size / 2, size / 2, 0,
     size / 2, size / 2, size / 2
@@ -82,7 +124,7 @@ const buildGlowSprite = () => {
 // --- Configuración de capas (profundidad) -----------------------------------
 // "far": muchas partículas pequeñas y tenues, casi no reaccionan al cursor.
 // "near": pocas partículas grandes y brillantes, con parallax e interacción más fuertes.
-const LAYER_CONFIG = {
+const LAYER_CONFIG: Record<'far' | 'near', LayerConfig> = {
   far: {
     densityMobile: 30000, densityDesktop: 20000,
     floorMobile: 18, capMobile: 44,
@@ -116,8 +158,8 @@ const LAYER_CONFIG = {
 // compara contra los que caen en su celda y las 8 vecinas. El tamaño de celda
 // coincide con la distancia máxima de conexión, así que ningún vecino real
 // puede quedar fuera del rango de búsqueda de 3x3 celdas.
-const buildGrid = (nodes, cellSize) => {
-  const cells = new Map();
+const buildGrid = (nodes: Particle[], cellSize: number): Grid => {
+  const cells = new Map<string, Particle[]>();
   for (const n of nodes) {
     const cx = Math.floor(n.x / cellSize);
     const cy = Math.floor(n.y / cellSize);
@@ -134,7 +176,11 @@ const buildGrid = (nodes, cellSize) => {
 
 // Visita cada par de nodos vecinos exactamente una vez, usando el índice
 // estable `i` de cada nodo para no procesar (a,b) y (b,a) por separado.
-const forEachNearbyPair = (nodes, grid, callback) => {
+const forEachNearbyPair = (
+  nodes: Particle[],
+  grid: Grid,
+  callback: (a: Particle, b: Particle) => void,
+) => {
   const { cells, cellSize } = grid;
   for (let idx = 0; idx < nodes.length; idx++) {
     const a = nodes[idx];
@@ -154,7 +200,7 @@ const forEachNearbyPair = (nodes, grid, callback) => {
 };
 
 // --- Partículas -------------------------------------------------------------
-const createLayerNodes = (w, h, cfg) => {
+const createLayerNodes = (w: number, h: number, cfg: LayerConfig): Particle[] => {
   const density = profile.isMobile ? cfg.densityMobile : cfg.densityDesktop;
   const cap = profile.isMobile ? cfg.capMobile : cfg.capDesktop;
   const floor = profile.isMobile ? cfg.floorMobile : cfg.floorDesktop;
@@ -184,7 +230,7 @@ const resizeCanvas = () => {
   canvas.style.width = `${w}px`;
   canvas.style.height = `${h}px`;
 
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   return { w, h };
 };
@@ -195,7 +241,9 @@ const init = (forceRecreate = false) => {
 
   ctx = ctx || canvas.getContext('2d');
   updateProfile();
-  const { w, h } = resizeCanvas();
+  const size = resizeCanvas();
+  if (!size) return;
+  const { w, h } = size;
 
   if (forceRecreate || w !== lastWidth || h !== lastHeight) {
     farNodes = createLayerNodes(w, h, LAYER_CONFIG.far);
@@ -210,7 +258,7 @@ const handleScroll = () => {
   scrollFactor = max > 0 ? Math.min(1, window.scrollY / max) : 0;
 };
 
-const handlePointerMove = (e) => {
+const handlePointerMove = (e: PointerEvent) => {
   if (profile.isCoarsePointer) return;
   mouse.x = e.clientX; // antes no se actualizaba: el radio horizontal nunca activaba la interacción
   mouse.y = e.clientY;
@@ -228,7 +276,7 @@ const handleVisibilityChange = () => {
 };
 
 // --- Física de una capa -------------------------------------------------------
-const updateLayerPositions = (nodes, w, h, cfg, parallax) => {
+const updateLayerPositions = (nodes: Particle[], w: number, h: number, cfg: LayerConfig, parallax: number) => {
   nodes.forEach((n) => {
     n.x += n.vx;
     n.y += n.vy;
@@ -250,9 +298,11 @@ const updateLayerPositions = (nodes, w, h, cfg, parallax) => {
   });
 };
 
-const drawLayerConnections = (nodes, cfg, parallax, c1, c2) => {
+const drawLayerConnections = (nodes: Particle[], cfg: LayerConfig, parallax: number, c1: string, c2: string) => {
+  if (!ctx) return;
+  const g = ctx;
   const grid = buildGrid(nodes, cfg.connectDistance);
-  ctx.lineWidth = cfg.lineWidth;
+  g.lineWidth = cfg.lineWidth;
 
   forEachNearbyPair(nodes, grid, (a, b) => {
     const dx = a.x - b.x;
@@ -269,15 +319,20 @@ const drawLayerConnections = (nodes, cfg, parallax, c1, c2) => {
     }
 
     const alpha = (1 - dist / cfg.connectDistance) * cfg.lineAlpha + boost;
-    ctx.strokeStyle = `rgba(${a.i % 2 === 0 ? c1 : c2}, ${alpha})`;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y - parallax);
-    ctx.lineTo(b.x, b.y - parallax);
-    ctx.stroke();
+    g.strokeStyle = `rgba(${a.i % 2 === 0 ? c1 : c2}, ${alpha})`;
+    g.beginPath();
+    g.moveTo(a.x, a.y - parallax);
+    g.lineTo(b.x, b.y - parallax);
+    g.stroke();
   });
 };
 
-const drawLayerNodes = (nodes, cfg, parallax, time, reduceMotion, c1, c2) => {
+const drawLayerNodes = (
+  nodes: Particle[], cfg: LayerConfig, parallax: number, time: number,
+  reduceMotion: boolean, c1: string, c2: string,
+) => {
+  if (!ctx) return;
+  const g = ctx;
   nodes.forEach((n) => {
     const pulse = reduceMotion ? 0.65 : Math.sin(time * 0.0018 + n.phase) * 0.35 + 0.65;
     const color = n.i % 2 === 0 ? c1 : c2;
@@ -285,17 +340,17 @@ const drawLayerNodes = (nodes, cfg, parallax, time, reduceMotion, c1, c2) => {
     const glowSize = (n.r + 4) * (0.8 + pulse * 0.4) * 2.8;
 
     if (glowSprite) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.3 * pulse * cfg.baseAlpha;
-      ctx.drawImage(glowSprite, n.x - glowSize / 2, ny - glowSize / 2, glowSize, glowSize);
-      ctx.restore();
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = 0.3 * pulse * cfg.baseAlpha;
+      g.drawImage(glowSprite, n.x - glowSize / 2, ny - glowSize / 2, glowSize, glowSize);
+      g.restore();
     }
 
-    ctx.fillStyle = `rgba(${color}, ${(0.55 + pulse * 0.25) * cfg.baseAlpha})`;
-    ctx.beginPath();
-    ctx.arc(n.x, ny, n.r * (0.85 + pulse * 0.3), 0, Math.PI * 2);
-    ctx.fill();
+    g.fillStyle = `rgba(${color}, ${(0.55 + pulse * 0.25) * cfg.baseAlpha})`;
+    g.beginPath();
+    g.arc(n.x, ny, n.r * (0.85 + pulse * 0.3), 0, Math.PI * 2);
+    g.fill();
   });
 };
 
@@ -303,7 +358,8 @@ const drawLayerNodes = (nodes, cfg, parallax, time, reduceMotion, c1, c2) => {
 // Dos manchas de luz grandes y muy suaves que derivan lentamente. Es solo un
 // par de rellenos radiales por frame (barato), pero le da profundidad
 // atmosférica a la escena sin tocar el presupuesto de partículas.
-const drawAura = (w, h, time, c1, c2, reduceMotion) => {
+const drawAura = (w: number, h: number, time: number, c1: string, c2: string, reduceMotion: boolean) => {
+  if (!ctx) return;
   const t = reduceMotion ? 0 : time * 0.00006;
 
   const blobs = [
@@ -324,14 +380,14 @@ const drawAura = (w, h, time, c1, c2, reduceMotion) => {
 };
 
 // --- Cometa ocasional -----------------------------------------------------
-let comet = null;
+let comet: Comet | null = null;
 let nextCometAt = 0;
 
-const scheduleComet = (time) => {
+const scheduleComet = (time: number) => {
   nextCometAt = time + 9000 + Math.random() * 14000; // cada 9–23s
 };
 
-const maybeSpawnComet = (time, w, h) => {
+const maybeSpawnComet = (time: number, w: number, h: number) => {
   if (comet || time < nextCometAt) return;
 
   const fromLeft = Math.random() < 0.5;
@@ -350,8 +406,8 @@ const maybeSpawnComet = (time, w, h) => {
   };
 };
 
-const updateAndDrawComet = (w, h, c1, c2) => {
-  if (!comet) return;
+const updateAndDrawComet = (w: number, h: number, c1: string, c2: string) => {
+  if (!comet || !ctx) return;
 
   comet.x += comet.vx;
   comet.y += comet.vy;
