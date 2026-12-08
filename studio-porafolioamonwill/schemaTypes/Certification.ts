@@ -4,6 +4,9 @@ export default defineType({
   name: 'certification',
   title: 'Certificaciones',
   type: 'document',
+  fieldsets: [
+    { name: 'es', title: 'Español (opcional: si queda vacío se muestra el texto en inglés)', options: { collapsible: true, collapsed: false } },
+  ],
   fields: [
     defineField({ name: 'title', title: 'Nombre de la Credencial', type: 'string' }),
     defineField({
@@ -43,6 +46,7 @@ export default defineType({
     }),
     defineField({ name: 'year', title: 'Año', type: 'string' }),
     defineField({ name: 'description', title: 'Descripción', type: 'text' }),
+    defineField({ name: 'description_es', title: 'Descripción (ES)', type: 'text', fieldset: 'es' }),
 
     defineField({
       name: 'credlyUrl',

@@ -9,8 +9,11 @@ export interface Author {
   name?: string
   role?: string
   bio?: string
+  role_es?: string
+  bio_es?: string
   /** Texto plano o Portable Text, según cómo se haya capturado en el Studio. */
   detailedBio?: string | PortableTextBlock[]
+  detailedBio_es?: string | PortableTextBlock[]
   photo?: SanityImageSource
   linkedin?: string
   github?: string
@@ -39,7 +42,9 @@ export type ProjectType = 'web' | 'data-science' | 'mobile'
 export interface Project {
   title: string
   desc?: string
+  desc_es?: string
   detailedDesc?: string
+  detailedDesc_es?: string
   status?: string
   projectType?: ProjectType
   github?: string
@@ -65,6 +70,7 @@ export interface Certification {
   area?: string
   year?: string | number
   description?: string
+  description_es?: string
   credlyUrl?: string
   badgeImage?: SanityImageSource
   badgeAspectRatio?: number

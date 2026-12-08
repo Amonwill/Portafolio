@@ -1,5 +1,5 @@
 <template>
-  <canvas ref="canvasRef" class="global-background" :class="{ 'is-ready': isReady }"></canvas>
+  <canvas ref="canvasRef" class="global-background" aria-hidden="true" :class="{ 'is-ready': isReady }"></canvas>
 </template>
 
 <script setup lang="ts">

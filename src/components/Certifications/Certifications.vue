@@ -1,15 +1,13 @@
 <template>
   <section :id="SECTIONS.certificates" class="certifications-section">
-    <div class="section-header">
-      <p class="section-eyebrow">Credentials</p>
-      <h1 class="main-title">Certifications</h1>
-      <p class="contact-subtitle">
-        Courses and credentials that back up what I know.
-      </p>
-    </div>
+    <SectionHeader
+      :eyebrow="t('certifications.eyebrow')"
+      :title="t('certifications.title')"
+      :subtitle="t('certifications.subtitle')"
+    />
 
     <template v-if="badges.length > 0">
-      <h2 class="category-title">Badges</h2>
+      <h2 class="category-title">{{ t('certifications.badges') }}</h2>
 
       <div class="badges-grid" :style="{ '--badge-cols': badgeGridColumns }">
         <a
@@ -30,13 +28,15 @@
               v-if="badge.visual?.src"
               :src="badge.visual.src"
               :alt="badge.title"
+              loading="lazy"
+              decoding="async"
             />
             <i v-else class="fas fa-award"></i>
           </div>
           <p class="badge-title">{{ badge.title }}</p>
           <div class="badge-meta">
-            <span v-if="badge.category" class="badge-category">{{ badge.category }}</span>
-            <span v-if="badge.area" class="badge-area">{{ badge.area }}</span>
+            <span class="badge-category">{{ t('certifications.badge') }}</span>
+            <span v-if="badge.area" class="badge-area">{{ label('certifications.area', badge.area) }}</span>
             <span v-if="badge.year" class="badge-year">{{ badge.year }}</span>
           </div>
         </a>
@@ -44,17 +44,17 @@
 
       <div class="pagination-container" v-if="hasLessBadges || hasMoreBadges">
         <button v-if="hasLessBadges" @click="showLessBadges" class="cv-btn cv-btn-secondary">
-          <i class="fas fa-chevron-up"></i> see less
+          <i class="fas fa-chevron-up"></i> {{ t('certifications.seeLess') }}
         </button>
         <button v-if="hasMoreBadges" @click="showMoreBadges" class="cv-btn cv-btn-primary">
-          see more <i class="fas fa-plus"></i>
+          {{ t('certifications.seeMore') }} <i class="fas fa-plus"></i>
         </button>
       </div>
     </template>
 
     <template v-if="certificates.length > 0">
       <h2 class="category-title" :style="badges.length > 0 ? 'margin-top: 5rem;' : ''">
-        Certificates
+        {{ t('certifications.certificates') }}
       </h2>
 
       <div class="kind-tabs area-tabs" v-if="availableAreas.length > 1">
@@ -76,13 +76,19 @@
           :key="cert._id"
           class="cert-card card-hover-effect"
           :class="{ 'is-disabled': !cert.visual }"
+          :role="cert.visual ? 'button' : undefined"
+          :tabindex="cert.visual ? 0 : undefined"
           @click="cert.visual && abrirModal(cert)"
+          @keydown.enter.prevent="cert.visual && abrirModal(cert)"
+          @keydown.space.prevent="cert.visual && abrirModal(cert)"
         >
           <div class="cert-img-banner" :class="{ 'cert-img-banner--pdf': cert.visual?.type === 'pdf' }">
             <img
               v-if="cert.visual?.type === 'image'"
               :src="cert.visual.src"
               :alt="cert.title"
+              loading="lazy"
+              decoding="async"
             />
             <template v-else-if="cert.visual?.type === 'pdf'">
               <i class="fas fa-file-pdf"></i>
@@ -92,8 +98,8 @@
           </div>
           <div class="cert-info">
             <div class="cert-header-meta">
-              <p class="cert-category">CERTIFICATE</p>
-              <span v-if="cert.area" class="cert-area">{{ cert.area }}</span>
+              <p class="cert-category">{{ t('certifications.certificate').toLocaleUpperCase() }}</p>
+              <span v-if="cert.area" class="cert-area">{{ label('certifications.area', cert.area) }}</span>
               <span class="cert-year">{{ cert.year }}</span>
             </div>
             <h3 class="cert-title">{{ cert.title }}</h3>
@@ -101,14 +107,14 @@
         </div>
       </div>
 
-      <p v-else class="no-results">No certificates match this area yet.</p>
+      <p v-else class="no-results">{{ t('certifications.empty') }}</p>
 
       <div class="pagination-container" v-if="displayedCertifications.length > 0 && (hasLessCerts || hasMoreCerts)">
         <button v-if="hasLessCerts" @click="showLessCerts" class="cv-btn cv-btn-secondary">
-          <i class="fas fa-chevron-up"></i> see less
+          <i class="fas fa-chevron-up"></i> {{ t('certifications.seeLess') }}
         </button>
         <button v-if="hasMoreCerts" @click="showMoreCerts" class="cv-btn cv-btn-primary">
-          see more <i class="fas fa-plus"></i>
+          {{ t('certifications.seeMore') }} <i class="fas fa-plus"></i>
         </button>
       </div>
     </template>
@@ -116,16 +122,16 @@
 
   <Teleport to="body">
     <div v-if="certificadoSeleccionado" class="cert-modal-overlay" @click="cerrarModal">
-      <div class="cert-modal-content" role="dialog" aria-modal="true" :aria-label="certificadoSeleccionado.title" @click.stop>
-        <button class="cert-modal-close" aria-label="Close" @click="cerrarModal"><i class="fas fa-times"></i></button>
+      <div ref="certModalRef" class="cert-modal-content" tabindex="-1" role="dialog" aria-modal="true" :aria-label="certificadoSeleccionado.title" @click.stop>
+        <button class="cert-modal-close" :aria-label="t('certifications.close')" @click="cerrarModal"><i class="fas fa-times"></i></button>
         
         <img v-if="certificadoSeleccionado.visual?.type === 'image'" :src="certificadoSeleccionado.visual.src" :alt="certificadoSeleccionado.title" />
         <iframe v-else-if="certificadoSeleccionado.visual?.type === 'pdf'" :src="certificadoSeleccionado.visual.href" :title="certificadoSeleccionado.title"></iframe>
         
         <div class="cert-modal-info">
           <h3>{{ certificadoSeleccionado.title }}</h3>
-          <p class="cert-modal-desc" v-if="certificadoSeleccionado.description">
-            {{ certificadoSeleccionado.description }}
+          <p class="cert-modal-desc" v-if="localized(certificadoSeleccionado, 'description')">
+            {{ localized(certificadoSeleccionado, 'description') }}
           </p>
         </div>
       </div>
@@ -134,8 +140,11 @@
 </template>
 
 <script setup lang="ts">
+import SectionHeader from '../base/SectionHeader.vue'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { useLocale } from '../../composables/useLocale'
 import { useWindowWidth } from '../../composables/useWindowWidth'
+import { useFocusTrap } from '../../composables/useFocusTrap'
 import { SECTIONS } from '../../config/sections'
 import { fetchCertifications } from '../../lib/queries'
 import { urlFor } from '../../lib/sanity'
@@ -147,7 +156,7 @@ type PdfVisual = { type: 'pdf'; href: string; name?: string }
 type Visual = ImageVisual | PdfVisual
 
 type BadgeView = Certification & { category: string; visual: ImageVisual | null }
-type CertView = Pick<Certification, '_id' | 'title' | 'area' | 'year' | 'description'> & {
+type CertView = Pick<Certification, '_id' | 'title' | 'area' | 'year' | 'description' | 'description_es'> & {
   category?: string
   visual: Visual | null
 }
@@ -184,6 +193,7 @@ const certificateVisual = (c: Certification): Visual | null => {
 // --- Datos ---
 const items = shallowRef<Certification[]>([])
 const width = useWindowWidth()
+const { t, label, localized } = useLocale()
 
 const rawBadges = computed(() => items.value.filter((c) => c.kind === 'badge').sort(byRecency))
 
@@ -209,6 +219,7 @@ const badgeCertificates = computed<CertView[]>(() =>
       area: b.area,
       year: b.year,
       description: b.description,
+      description_es: b.description_es,
       visual,
     })),
 )
@@ -227,8 +238,11 @@ const activeArea = ref('all')
 
 const availableAreas = computed(() => {
   const used = new Set(certificates.value.map((c) => c.area).filter(Boolean))
-  const options = AREAS.filter((a) => used.has(a)).map((a) => ({ value: a, label: a }))
-  return options.length ? [{ value: 'all', label: 'All Areas' }, ...options] : []
+  const options = AREAS.filter((a) => used.has(a)).map((a) => ({
+    value: a,
+    label: label('certifications.area', a),
+  }))
+  return options.length ? [{ value: 'all', label: t('certifications.allAreas') }, ...options] : []
 })
 
 const areaFilteredCertificates = computed(() =>
@@ -273,6 +287,8 @@ const showLessCerts = () =>
 
 // --- Modal ---
 const certificadoSeleccionado = ref<CertView | null>(null)
+const certModalRef = ref<HTMLElement | null>(null)
+useFocusTrap(certModalRef, () => !!certificadoSeleccionado.value)
 
 const abrirModal = (cert: CertView) => {
   certificadoSeleccionado.value = cert

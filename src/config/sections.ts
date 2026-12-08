@@ -11,11 +11,12 @@ export const SECTIONS = {
 
 export type SectionId = (typeof SECTIONS)[keyof typeof SECTIONS]
 
-export const NAV_ITEMS: { id: SectionId; label: string }[] = [
-  { id: SECTIONS.home, label: 'Home' },
-  { id: SECTIONS.about, label: 'About Me' },
-  { id: SECTIONS.projects, label: 'Projects' },
-  { id: SECTIONS.technologies, label: 'Technologies' },
-  { id: SECTIONS.certificates, label: 'Certificates' },
-  { id: SECTIONS.contact, label: 'Contact' },
+// labelKey apunta a los textos en src/i18n/locales/*.json
+export const NAV_ITEMS: { id: SectionId; labelKey: string }[] = [
+  { id: SECTIONS.home, labelKey: 'nav.home' },
+  { id: SECTIONS.about, labelKey: 'nav.about' },
+  { id: SECTIONS.projects, labelKey: 'nav.projects' },
+  { id: SECTIONS.technologies, labelKey: 'nav.technologies' },
+  { id: SECTIONS.certificates, labelKey: 'nav.certificates' },
+  { id: SECTIONS.contact, labelKey: 'nav.contact' },
 ]

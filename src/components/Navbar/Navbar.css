@@ -62,15 +62,13 @@
   box-shadow: 0 4px 14px rgba(37, 99, 235, 0.15);
 }
 
-.nav-links a.active,
-.nav-links a.router-link-active {
+.nav-links a.active {
   background: var(--Navbar-hover-bg, #e7f0fb);
   color: #0d9668;
   box-shadow: 0 4px 14px rgba(13, 27, 42, 0.06);
 }
 
-.dark .nav-links a.active,
-.dark .nav-links a.router-link-active {
+.dark .nav-links a.active {
   background: rgba(225, 29, 72, 0.18);
   color: #ffffff;
   box-shadow: 0 4px 14px rgba(225, 29, 72, 0.25);
@@ -81,13 +79,6 @@
   align-items: center;
   gap: 0.55rem;
   flex: 0 0 auto;
-}
-
-#google_translate_element {
-  position: absolute;
-  display: none;
-  opacity: 0;
-  pointer-events: none;
 }
 
 .github-btn {

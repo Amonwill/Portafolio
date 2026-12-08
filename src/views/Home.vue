@@ -2,17 +2,17 @@
   <main class="home-content">
     <header :id="SECTIONS.home" class="home-hero">
       <div class="hero-card card-hover-effect">
-        <p class="hero-eyebrow">Data Analyst · Web Developer</p>
-        <h1 v-if="!loading" class="hero-name notranslate">{{ author?.name }}</h1>
-        <p v-if="!loading && author?.role" class="hero-role">{{ author.role }}</p>
+        <p class="hero-eyebrow">{{ t('hero.eyebrow') }}</p>
+        <h1 v-if="!loading" class="hero-name">{{ author?.name }}</h1>
+        <p v-if="!loading && role" class="hero-role">{{ role }}</p>
         <p v-if="!loading && shortBio" class="hero-desc">{{ shortBio }}</p>
 
         <div class="hero-cta">
           <button class="btn btn-primary" @click="scrollToSection(SECTIONS.projects)">
-            see my work
+            {{ t('hero.seeWork') }}
           </button>
           <button class="btn btn-ghost" @click="scrollToSection(SECTIONS.contact)">
-            contact me
+            {{ t('hero.contactMe') }}
           </button>
         </div>
       </div>
@@ -21,7 +21,7 @@
         <div class="hero-orb" ref="heroOrb"></div>
       </div>
 
-      <p class="scroll-hint">Scroll to explore ↓</p>
+      <p class="scroll-hint">{{ t('hero.scrollHint') }}</p>
     </header>
 
     <AboutMe />
@@ -33,12 +33,12 @@
     <footer class="home-footer">
       <div class="footer-content">
         <p>
-          Designed and built by <span class="footer-name notranslate">{{ author?.name }}</span>
+          {{ t('footer.builtBy') }} <span class="footer-name">{{ author?.name }}</span>
         </p>
         <p class="footer-meta">
           &copy; {{ year }} ·
           <button class="back-to-top" @click="scrollToSection(SECTIONS.home)">
-            ↑ Back to top
+            {{ t('footer.backToTop') }}
           </button>
         </p>
       </div>
@@ -54,12 +54,15 @@ import Technology from '../components/Technology/Technology.vue'
 import Certifications from '../components/Certifications/Certifications.vue'
 import Contact from '../components/Contact/Contact.vue'
 import { useAuthor } from '../composables/useAuthor'
+import { useLocale } from '../composables/useLocale'
 import { SECTIONS } from '../config/sections'
 import { scrollToSection } from '../utils/dom'
 import { splitParagraphs } from '../utils/text'
 
 const { author, loading } = useAuthor()
-const shortBio = computed(() => splitParagraphs(author.value?.bio)[0] ?? '')
+const { t, localized } = useLocale()
+const role = computed(() => localized(author.value, 'role'))
+const shortBio = computed(() => splitParagraphs(localized(author.value, 'bio'))[0] ?? '')
 const year = new Date().getFullYear()
 const heroOrb = ref<HTMLElement | null>(null)
 

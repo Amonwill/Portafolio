@@ -1,0 +1,8 @@
+/*
+ * Estilos globales del sitio. Se cargan DESPUÉS de los componentes (ver main.ts) para que,
+ * por ejemplo, `.modal-active .navbar` pueda ocultar el navbar sobre sus estilos propios.
+ */
+@import './global.css';
+@import './theme.css';
+@import './glass.css';
+@import './filters.css';

@@ -1,48 +1,7 @@
-.section-header {
-  text-align: center;
-  margin-bottom: 4.5rem;
-}
-
-.section-eyebrow {
-  font-size: 0.74rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--glow-a, #1ed760);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 1rem;
-}
-
-.section-eyebrow::before {
-  content: '';
-  width: 22px;
-  height: 1px;
-  background: var(--glow-a, #1ed760);
-  display: inline-block;
-}
-
-.main-title {
-  font-family: var(--name-font, 'Fraunces', serif); 
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 800;
-  color: var(--h1-color);
-  margin-bottom: 1.2rem;
-  text-transform: uppercase;
-  letter-spacing: -1px;
-}
-
-.contact-subtitle {
-  font-size: 1.25rem;
-  color: var(--text-main);
-  opacity: 0.85;
-  max-width: 650px;
-  margin: 0 auto;
-  line-height: 1.6;
-}
-
 .technologies-section {
+  /* Variante del encabezado: subtítulo más grande y el título se reduce hasta ≤600px */
+  --section-subtitle-size: 1.25rem;
+  --section-title-size-md: clamp(2rem, 5vw, 3.5rem);
   max-width: 1150px; 
   margin: 2.5rem auto;
   padding: 2rem 1.5rem 1rem 1.5rem;
@@ -161,7 +120,10 @@
     height: 42px;
     padding: 0.3rem;
   }
-  .main-title {
-    font-size: 2.5rem;
+}
+
+@media (max-width: 600px) {
+  .technologies-section {
+    --section-title-size-md: 2.5rem;
   }
 }

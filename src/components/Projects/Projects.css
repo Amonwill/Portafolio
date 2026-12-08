@@ -1,47 +1,3 @@
-.section-header {
-  text-align: center;
-  margin-bottom: 4.5rem;
-}
-
-.section-eyebrow {
-  font-size: 0.74rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--glow-a, #5bd6b9);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 1rem;
-}
-
-.section-eyebrow::before {
-  content: '';
-  width: 22px;
-  height: 1px;
-  background: var(--glow-a, #5bd6b9);
-  display: inline-block;
-}
-
-.main-title {
-  font-family: var(--name-font, 'Fraunces', serif); 
-  font-size: clamp(2rem, 5vw, 3.5rem); 
-  font-weight: 800;
-  color: var(--h1-color);
-  margin-bottom: 1.2rem;
-  text-transform: uppercase;
-  letter-spacing: -1px;
-}
-
-.contact-subtitle {
-  font-size: 1rem;
-  color: var(--text-main);
-  opacity: 0.85;
-  max-width: 650px;
-  margin: 0 auto;
-  line-height: 1.6;
-}
-
 .project-desc {
   font-size: 0.9rem; 
   color: var(--content-color, #383d42);
@@ -49,12 +5,6 @@
   letter-spacing: .02em;
   line-height: 1.6;
   text-align: justify; 
-}
-
-@media (max-width: 950px) {
-  .main-title {
-    font-size: 2.5rem;
-  }
 }
 
 .projects-section {
@@ -69,20 +19,6 @@
   justify-content: center;
   gap: 0.85rem;
   margin-bottom: 3rem;
-}
-
-.filter-pill {
-  appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: var(--card-bg, rgba(255, 255, 255, 0.06));
-  color: var(--text-main, #fff);
-  font-size: 0.9rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  padding: 0.55rem 1.35rem;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.15s ease;
 }
 
 .filter-pill:hover {
@@ -141,6 +77,12 @@
   margin-bottom: 0.7em;
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5),
               0 0 15px 1px color-mix(in srgb, var(--glow-a) 25%, transparent);
+}
+
+/* La tarjeta es un enlace (<a>): no hereda el color ni el subrayado de los enlaces. */
+a.project-card {
+  color: inherit;
+  text-decoration: none;
 }
 
 .project-card:hover {
@@ -233,21 +175,6 @@
   margin-right: .15em;
   vertical-align: middle;
   display: inline-block;
-}
-.project-gh {
-  text-align: right;
-  padding: 0 1.3rem 1rem 0;
-  margin-top: auto;
-}
-.project-gh a {
-  color: var(--h2-color, #45a2ff);
-  font-size: 2rem;
-  opacity: .82;
-  transition: opacity .15s, color .13s;
-}
-.project-gh a:hover {
-  opacity: 1;
-  color: var(--link-color-hover, #7ecdff);
 }
 
 @media (max-width: 1200px) {

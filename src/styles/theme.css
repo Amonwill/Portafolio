@@ -1,0 +1,99 @@
+/*
+ * Tokens de tema. Claro = azules/verdes, oscuro (.dark en <html>) = fuego/atardecer.
+ * El Navbar alterna la clase .dark (ver composables/useTheme.ts).
+ */
+
+:root {
+  --bg-main: #eef4f4;
+  --card-bg: rgba(240, 247, 246, 0.85);
+
+  --name-font: 'Fraunces', serif;
+  /* Texto */
+  --text-main: #0d1b26;
+  --content-color: #3c5464;
+  --h1-color: #2563eb;
+  --h2-color: #0d9668;
+
+  /* Navbar */
+  --Navbar-bg: rgba(240, 247, 246, 0.6);
+  --Navbar-text: #0d1b26;
+  --Navbar-border: #dbe6e6;
+  --Navbar-hover: #2563eb;
+  --Navbar-hover-bg: #e7f0fb;
+
+  /* Acentos */
+  --link-color: #0d9668;
+  --link-color-hover: #2563eb;
+
+  /* Glow */
+  --glow-a: #2563eb;
+  --glow-b: #0d9668;
+  --glow-c: #38bdf8;
+
+  /* Toggle del navbar  */
+  --nav-toggle-bg: #c9d6e0;
+  --nav-toggle-bg-dark: #2563eb;
+
+  /* CV */
+  --cv-btn-shadow: rgba(37, 99, 235, 0.35);
+  --cv-btn-bg-main: linear-gradient(90deg, #2563eb 0%, #0d9668 100%);
+  --cv-btn-text-main: #fff;
+  --cv-btn-bg-alt: #e7f0fb;
+  --cv-btn-text-alt: #2563eb;
+
+  --title-gradient: linear-gradient(90deg, #2563eb, #0d9668 60%, #38bdf8 100%);
+
+  /* Liquid Glass */
+  --glass-bg: rgba(255, 255, 255, 0.26);
+  --glass-border: rgba(255, 255, 255, 0.42);
+  --glass-highlight: rgba(255, 255, 255, 0.52);
+  --glass-shadow: 0 10px 30px rgba(13, 27, 42, 0.14), 0 2px 10px rgba(37, 99, 235, 0.16);
+  --glass-blur: 18px;
+}
+
+.dark {
+  --name-font: 'Montserrat', sans-serif; 
+  --bg-main: #150a0a;
+  --card-bg: rgba(28, 13, 13, 0.82);
+  --text-main: #f7ece8;
+  --content-color: #f0ddd8;
+  --h1-color: #e11d48;
+  --h2-color: #f97316;
+
+  /* Navbar */
+  --Navbar-bg: rgba(28, 13, 13, 0.5);
+  --Navbar-text: #f7ece8;
+  --Navbar-border: #3a1414;
+  --Navbar-hover: #f97316;
+  --Navbar-hover-bg: rgba(225, 29, 72, 0.16);
+
+  /* Toggle del navbar */
+  --nav-toggle-bg: #3a1414;
+  --nav-toggle-bg-dark: #e11d48;
+
+  /* CV */
+  --cv-btn-shadow: rgba(225, 29, 72, 0.4);
+  --cv-btn-bg-main: linear-gradient(90deg, #e11d48 0%, #f97316 100%);
+  --cv-btn-text-main: #fff;
+  --cv-btn-bg-alt: #241010;
+  --cv-btn-text-alt: #f97316;
+
+  /* Glow */
+  --glow-a: #e11d48; 
+  --glow-b: #f97316; 
+  --glow-c: #facc15; 
+
+  /* Título */
+  --title-gradient: linear-gradient(90deg, var(--glow-a), var(--glow-b) 60%, var(--glow-c) 100%);
+
+  /* Enlaces */
+  --link-color: #f97316;
+  --link-color-hover: #e11d48;
+
+  /* Liquid Glass */
+  --glass-bg: rgba(30, 10, 10, 0.42);
+  --glass-border: rgba(247, 231, 227, 0.14);
+  --glass-highlight: rgba(247, 231, 227, 0.08);
+  --glass-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(225, 29, 72, 0.18);
+  --glass-blur: 20px;
+}

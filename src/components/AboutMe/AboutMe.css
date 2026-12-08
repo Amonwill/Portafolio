@@ -1,47 +1,3 @@
-.section-header {
-  text-align: center;
-  margin-bottom: 4.5rem;
-}
-
-.section-eyebrow {
-  font-size: 0.74rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--glow-a, #1ed760);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 1rem;
-}
-
-.section-eyebrow::before {
-  content: '';
-  width: 22px;
-  height: 1px;
-  background: var(--glow-a, #1ed760);
-  display: inline-block;
-}
-
-.main-title {
-  font-family: var(--name-font, 'Fraunces', serif); 
-  font-size: clamp(2rem, 5vw, 3.5rem); 
-  font-weight: 800;
-  color: var(--h1-color);
-  margin-bottom: 1.2rem;
-  text-transform: uppercase;
-  letter-spacing: -1px;
-}
-
-.contact-subtitle {
-  font-size: 1rem;
-  color: var(--text-main);
-  opacity: 0.85;
-  max-width: 650px;
-  margin: 0 auto;
-  line-height: 1.6;
-}
-
 .bio-paragraph {
   margin: 0 0 0.85rem 0;
   white-space: pre-wrap;
@@ -50,12 +6,6 @@
   line-height: 1.7; 
   font-size: 0.92rem; 
   text-align: justify; 
-}
-
-@media (max-width: 950px) {
-  .main-title {
-    font-size: 2.5rem;
-  }
 }
 
 .about-me-card {

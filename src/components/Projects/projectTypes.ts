@@ -1,8 +1,4 @@
 import type { ProjectType } from '../../types/sanity'
 
-/** Etiquetas visibles de cada tipo de proyecto (antes duplicadas en Projects y ProjectModal). */
-export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
-  web: 'Web',
-  'data-science': 'Data Science',
-  mobile: 'Mobile App',
-}
+/** Tipos de proyecto en el orden en que aparecen los filtros. Sus etiquetas están en i18n (projects.type.*). */
+export const PROJECT_TYPES: ProjectType[] = ['web', 'data-science', 'mobile']

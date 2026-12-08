@@ -1,12 +1,10 @@
 <template>
   <section :id="SECTIONS.technologies" class="technologies-section">
-    <div class="section-header">
-      <p class="section-eyebrow">Stack</p>
-      <h1 class="main-title">Technologies</h1>
-      <p class="contact-subtitle">
-        Tools and languages I work with day to day.
-      </p>
-    </div>
+    <SectionHeader
+      :eyebrow="t('technologies.eyebrow')"
+      :title="t('technologies.title')"
+      :subtitle="t('technologies.subtitle')"
+    />
 
     <div class="tech-cards-container">
       <div 
@@ -14,15 +12,17 @@
         :key="category" 
         class="tech-card card-hover-effect always-glow"
       >
-        <h3>{{ category }}</h3>
+        <h3>{{ label('technologies.category', String(category)) }}</h3>
         <div class="icons-list">
           <img 
             v-for="icon in icons" 
             :key="icon._id" 
             :src="urlFor(icon.icon).url()" 
             :alt="icon.name" 
-            :title="icon.name" 
-            class="tech-icon" 
+            :title="icon.name"
+            class="tech-icon"
+            loading="lazy"
+            decoding="async"
           />
         </div>
       </div>
@@ -31,13 +31,16 @@
 </template>
 
 <script setup lang="ts">
+import SectionHeader from '../base/SectionHeader.vue'
 import { computed, onMounted, shallowRef } from 'vue'
+import { useLocale } from '../../composables/useLocale'
 import { SECTIONS } from '../../config/sections'
 import { fetchSkills } from '../../lib/queries'
 import { urlFor } from '../../lib/sanity'
 import type { Skill } from '../../types/sanity'
 
 const skills = shallowRef<Skill[]>([])
+const { t, label } = useLocale()
 
 const groupedSkills = computed(() => {
   const groups: Record<string, Skill[]> = {}

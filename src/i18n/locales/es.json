@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "William Cruz Hernández · Portafolio"
+  },
+  "nav": {
+    "home": "Inicio",
+    "about": "Sobre mí",
+    "projects": "Proyectos",
+    "technologies": "Tecnologías",
+    "certificates": "Certificados",
+    "contact": "Contacto",
+    "openMenu": "Abrir menú",
+    "toggleTheme": "Cambiar modo oscuro",
+    "switchLanguage": "Switch to English",
+    "otherLanguageShort": "EN"
+  },
+  "hero": {
+    "eyebrow": "Analista de Datos · Desarrollador Web",
+    "seeWork": "ver mi trabajo",
+    "contactMe": "contáctame",
+    "scrollHint": "Desliza para explorar ↓"
+  },
+  "footer": {
+    "builtBy": "Diseñado y desarrollado por",
+    "backToTop": "↑ Volver arriba"
+  },
+  "about": {
+    "eyebrow": "Conóceme",
+    "title": "Sobre mí",
+    "subtitle": "Un poco sobre quién soy, qué me motiva y hacia dónde voy.",
+    "downloadCvEn": "Descargar CV (EN)",
+    "downloadCvEs": "Descargar CV (ES)",
+    "photoAlt": "Foto de perfil"
+  },
+  "projects": {
+    "eyebrow": "Trabajo",
+    "title": "Proyectos",
+    "subtitle": "Una selección de lo que he construido, de la idea al despliegue.",
+    "all": "Todos",
+    "empty": "Aún no hay proyectos en esta categoría.",
+    "aboutProject": "Sobre el proyecto",
+    "technologies": "Tecnologías y frameworks",
+    "code": "Código del proyecto",
+    "live": "Ver proyecto",
+    "close": "Cerrar",
+    "prevImage": "Imagen anterior",
+    "nextImage": "Imagen siguiente",
+    "imageAlt": "Captura del proyecto",
+    "type": {
+      "web": "Web",
+      "data-science": "Ciencia de Datos",
+      "mobile": "App Móvil"
+    },
+    "status": {
+      "in-progress": "En desarrollo",
+      "completed": "Completado",
+      "finished": "Terminado",
+      "on-hold": "En pausa"
+    }
+  },
+  "technologies": {
+    "eyebrow": "Stack",
+    "title": "Tecnologías",
+    "subtitle": "Herramientas y lenguajes con los que trabajo día a día.",
+    "category": {
+      "languages": "Lenguajes",
+      "databases": "Bases de datos",
+      "frameworks": "Frameworks",
+      "library": "Librerías",
+      "apis": "APIs",
+      "tools": "Herramientas",
+      "others": "Otros"
+    }
+  },
+  "certifications": {
+    "eyebrow": "Credenciales",
+    "title": "Certificaciones",
+    "subtitle": "Cursos y credenciales que respaldan lo que sé.",
+    "badges": "Insignias",
+    "badge": "Insignia",
+    "certificates": "Certificados",
+    "certificate": "Certificado",
+    "allAreas": "Todas las áreas",
+    "empty": "Aún no hay certificados en esta área.",
+    "seeMore": "ver más",
+    "seeLess": "ver menos",
+    "close": "Cerrar",
+    "area": {
+      "web-development": "Desarrollo Web",
+      "software-development": "Desarrollo de Software",
+      "data-science": "Ciencia de Datos",
+      "data-analytics": "Análisis de Datos",
+      "artificial-intelligence": "Inteligencia Artificial",
+      "cloud-devops": "Nube y DevOps",
+      "databases": "Bases de datos",
+      "cybersecurity": "Ciberseguridad",
+      "project-management": "Gestión de Proyectos",
+      "essential-skills": "Habilidades Esenciales",
+      "other": "Otros"
+    }
+  },
+  "contact": {
+    "eyebrow": "Hablemos",
+    "title": "Contáctame",
+    "subtitle": "¿Tienes un proyecto en mente o buscas una colaboración técnica?",
+    "email": "Correo",
+    "location": "Ubicación",
+    "locationValue": "CDMX, México",
+    "name": "Nombre completo",
+    "emailField": "Correo electrónico",
+    "subject": "Asunto",
+    "message": "Cuéntame sobre el proyecto...",
+    "send": "Enviar mensaje",
+    "sending": "Enviando...",
+    "success": "¡Mensaje enviado! Te responderé lo antes posible.",
+    "error": "No se pudo enviar el mensaje. Inténtalo más tarde."
+  }
+}

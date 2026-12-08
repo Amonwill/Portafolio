@@ -173,23 +173,30 @@
   color: var(--modal-text-muted);
 }
 
+/* Estados del Studio: Completed / Finished (verde), In Progress (naranja). Se conservan los nombres antiguos en español. */
+.status-badge.completed,
+.status-badge.finished,
 .status-badge.completado {
   background: rgba(30, 215, 96, 0.16);
   border-color: rgba(30, 215, 96, 0.32);
   color: #15803d;
 }
 
+.dark .status-badge.completed,
+.dark .status-badge.finished,
 .dark .status-badge.completado {
   background: rgba(30, 215, 96, 0.2);
   color: #1ed760;
 }
 
+.status-badge.in-progress,
 .status-badge.en-desarrollo {
   background: rgba(255, 124, 81, 0.16);
   border-color: rgba(255, 124, 81, 0.32);
   color: #c2410c;
 }
 
+.dark .status-badge.in-progress,
 .dark .status-badge.en-desarrollo {
   background: rgba(255, 124, 81, 0.2);
   color: #ff7c51;

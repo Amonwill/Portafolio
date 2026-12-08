@@ -4,10 +4,23 @@ export default defineType({
   name: 'projects',
   title: 'Projects',
   type: 'document',
+  fieldsets: [
+    { name: 'es', title: 'Español (opcional: si queda vacío se muestra el texto en inglés)', options: { collapsible: true, collapsed: false } },
+  ],
   fields: [
     defineField({ name: 'title', title: 'Title', type: 'string' }),
+    defineField({
+      name: 'slug',
+      title: 'URL (slug)',
+      type: 'slug',
+      description:
+        'Opcional. Define la dirección del proyecto: /projects/<slug>. Pulsa "Generate" para crearlo desde el título. Si lo dejas vacío, se genera solo a partir del título (y cambiaría si editas el título).',
+      options: { source: 'title', maxLength: 96 },
+    }),
     defineField({ name: 'desc', title: 'Short Description (Card)', type: 'string' }),
     defineField({ name: 'detailedDesc', title: 'Detailed Description', type: 'text' }),
+    defineField({ name: 'desc_es', title: 'Short Description (ES)', type: 'string', fieldset: 'es' }),
+    defineField({ name: 'detailedDesc_es', title: 'Detailed Description (ES)', type: 'text', fieldset: 'es' }),
     defineField({
       name: 'projectType',
       title: 'Project Type',
