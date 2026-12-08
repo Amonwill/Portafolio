@@ -271,15 +271,6 @@
   .badge-card { width: 95px; }
 }
 
-.badges-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1.2rem;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
 .badge-card {
   background: var(--card-bg);
   border-radius: 1rem;
@@ -366,12 +357,7 @@
   color: #777;
 }
 
-@media (max-width: 900px) {
-  .badges-grid { gap: 1.6rem 1.2rem; }
-}
-
 @media (max-width: 600px) {
-  .badges-grid { gap: 1.2rem; }
   .badge-img-wrap { max-width: 110px; }
 }
 
@@ -450,4 +436,84 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+
+/* ======= Cinta de insignias ======= */
+.badges-marquee {
+  --marquee-gap: 1.2rem;
+  /* contain: la pista (muy ancha a propósito) no debe ensanchar la sección ni la página. */
+  contain: inline-size;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  overflow: hidden;
+  /* Espacio para el salto y el brillo de la tarjeta al pasar el mouse. */
+  padding: 1.5rem 0 2rem;
+  /* Bordes difuminados: las insignias aparecen y desaparecen suavemente. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.badges-track {
+  display: flex;
+  width: max-content;
+  animation: badges-scroll var(--marquee-duration, 30s) linear infinite;
+}
+
+/* Pausa al pasar el mouse o al navegar con teclado, para poder leer y hacer clic. */
+.badges-marquee:hover .badges-track,
+.badges-marquee:focus-within .badges-track {
+  animation-play-state: paused;
+}
+
+.badges-group {
+  display: flex;
+  align-items: stretch; /* todas las tarjetas con la misma altura */
+  gap: var(--marquee-gap);
+  /* El hueco final iguala el espacio entre la última insignia y la primera de la copia. */
+  padding-right: var(--marquee-gap);
+}
+
+@keyframes badges-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Pocas insignias: no se anima, se centran. */
+.badges-marquee.is-static {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.badges-marquee.is-static .badges-track {
+  width: auto;
+  justify-content: center;
+  animation: none;
+}
+
+.badges-marquee.is-static .badges-group {
+  padding-right: 0;
+}
+
+/* Quien prefiere menos movimiento ve las insignias quietas, en cuadrícula. */
+@media (prefers-reduced-motion: reduce) {
+  .badges-marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .badges-track {
+    width: auto;
+    animation: none;
+  }
+
+  .badges-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0;
+  }
+
+  .badges-group[aria-hidden='true'] {
+    display: none;
+  }
 }

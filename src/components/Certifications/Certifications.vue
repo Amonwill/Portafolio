@@ -9,46 +9,49 @@
     <template v-if="badges.length > 0">
       <h2 class="category-title">{{ t('certifications.badges') }}</h2>
 
-      <div class="badges-grid" :style="{ '--badge-cols': badgeGridColumns }">
-        <a
-          v-for="badge in displayedBadges"
-          :key="badge._id"
-          class="badge-card card-hover-effect"
-          :class="{ 'is-disabled': !badge.credlyUrl }"
-          :href="badge.credlyUrl || '#'"
-          target="_blank"
-          rel="noopener"
-          @click="!badge.credlyUrl && $event.preventDefault()"
-        >
+      <!--
+        Cinta continua: el grupo de insignias se repite dos veces y la pista se desplaza -50%,
+        así el bucle no tiene cortes. La copia es solo visual (aria-hidden, fuera del Tab).
+        Si las insignias no llenan el ancho, se muestran quietas y centradas.
+      -->
+      <div
+        ref="marqueeRef"
+        class="badges-marquee"
+        :class="{ 'is-static': !marqueeActive }"
+        :style="{ '--marquee-duration': `${marqueeDuration}s` }"
+      >
+        <div class="badges-track">
           <div
-            class="badge-img-wrap"
-            :style="{ '--img-ratio': badge.visual?.aspectRatio || 1 }"
+            v-for="copy in marqueeActive ? 2 : 1"
+            :key="copy"
+            :ref="copy === 1 ? setGroupRef : undefined"
+            class="badges-group"
+            :aria-hidden="copy === 2 ? 'true' : undefined"
           >
-            <img
-              v-if="badge.visual?.src"
-              :src="badge.visual.src"
-              :alt="badge.title"
-              loading="lazy"
-              decoding="async"
-            />
-            <i v-else class="fas fa-award"></i>
+            <a
+              v-for="badge in badges"
+              :key="`${copy}-${badge._id}`"
+              class="badge-card card-hover-effect"
+              :class="{ 'is-disabled': !badge.credlyUrl }"
+              :href="badge.credlyUrl || '#'"
+              :tabindex="copy === 2 ? -1 : undefined"
+              target="_blank"
+              rel="noopener"
+              @click="!badge.credlyUrl && $event.preventDefault()"
+            >
+              <div class="badge-img-wrap" :style="{ '--img-ratio': badge.visual?.aspectRatio || 1 }">
+                <img v-if="badge.visual?.src" :src="badge.visual.src" :alt="copy === 2 ? '' : badge.title" decoding="async" />
+                <i v-else class="fas fa-award"></i>
+              </div>
+              <p class="badge-title">{{ badge.title }}</p>
+              <div class="badge-meta">
+                <span class="badge-category">{{ t('certifications.badge') }}</span>
+                <span v-if="badge.area" class="badge-area">{{ label('certifications.area', badge.area) }}</span>
+                <span v-if="badge.year" class="badge-year">{{ badge.year }}</span>
+              </div>
+            </a>
           </div>
-          <p class="badge-title">{{ badge.title }}</p>
-          <div class="badge-meta">
-            <span class="badge-category">{{ t('certifications.badge') }}</span>
-            <span v-if="badge.area" class="badge-area">{{ label('certifications.area', badge.area) }}</span>
-            <span v-if="badge.year" class="badge-year">{{ badge.year }}</span>
-          </div>
-        </a>
-      </div>
-
-      <div class="pagination-container" v-if="hasLessBadges || hasMoreBadges">
-        <button v-if="hasLessBadges" @click="showLessBadges" class="cv-btn cv-btn-secondary">
-          <i class="fas fa-chevron-up"></i> {{ t('certifications.seeLess') }}
-        </button>
-        <button v-if="hasMoreBadges" @click="showMoreBadges" class="cv-btn cv-btn-primary">
-          {{ t('certifications.seeMore') }} <i class="fas fa-plus"></i>
-        </button>
+        </div>
       </div>
     </template>
 
@@ -141,7 +144,7 @@
 
 <script setup lang="ts">
 import SectionHeader from '../base/SectionHeader.vue'
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useLocale } from '../../composables/useLocale'
 import { useWindowWidth } from '../../composables/useWindowWidth'
 import { useFocusTrap } from '../../composables/useFocusTrap'
@@ -175,7 +178,6 @@ const AREAS = [
   'Other',
 ]
 
-const BADGE_STEP = 12
 const CERT_STEP_MOBILE = 4
 const CERT_STEP_DESKTOP = 8
 
@@ -253,9 +255,7 @@ const areaFilteredCertificates = computed(() =>
 
 // --- Paginación ---
 const certStep = computed(() => (width.value <= 768 ? CERT_STEP_MOBILE : CERT_STEP_DESKTOP))
-const maxBadgeCols = computed(() => (width.value <= 600 ? 2 : width.value <= 900 ? 3 : 4))
 
-const visibleBadgeCount = ref(BADGE_STEP)
 const visibleCertCount = ref(certStep.value)
 watch(certStep, (step) => {
   visibleCertCount.value = step
@@ -266,15 +266,35 @@ const setArea = (value: string) => {
   visibleCertCount.value = certStep.value
 }
 
-const displayedBadges = computed(() => badges.value.slice(0, visibleBadgeCount.value))
-const hasMoreBadges = computed(() => visibleBadgeCount.value < badges.value.length)
-const hasLessBadges = computed(() => visibleBadgeCount.value > BADGE_STEP)
-const showMoreBadges = () => (visibleBadgeCount.value += BADGE_STEP)
-const showLessBadges = () =>
-  (visibleBadgeCount.value = Math.max(BADGE_STEP, visibleBadgeCount.value - BADGE_STEP))
-const badgeGridColumns = computed(() =>
-  Math.max(1, Math.min(displayedBadges.value.length || 1, maxBadgeCols.value)),
-)
+// --- Cinta de insignias ---
+const MARQUEE_SPEED = 35 // píxeles por segundo: desplazamiento suave
+const marqueeRef = ref<HTMLElement | null>(null)
+const groupEl = ref<HTMLElement | null>(null)
+const marqueeActive = ref(false)
+const marqueeDuration = ref(30)
+const setGroupRef = (el: unknown) => {
+  groupEl.value = (el as HTMLElement | null) ?? null
+}
+
+/** Solo se anima si las insignias son más anchas que el espacio disponible. */
+const measureMarquee = () => {
+  const container = marqueeRef.value
+  const group = groupEl.value
+  if (!container || !group) return
+  const groupWidth = group.scrollWidth
+  marqueeActive.value = groupWidth > container.clientWidth
+  marqueeDuration.value = Math.max(20, Math.round(groupWidth / MARQUEE_SPEED))
+}
+
+let resizeObserver: ResizeObserver | null = null
+watch([marqueeRef, groupEl], ([container, group]) => {
+  resizeObserver?.disconnect()
+  if (!container || !group) return
+  resizeObserver = new ResizeObserver(measureMarquee)
+  resizeObserver.observe(container)
+  resizeObserver.observe(group)
+}, { flush: 'post' })
+watch(badges, () => nextTick(measureMarquee))
 
 const displayedCertifications = computed(() =>
   areaFilteredCertificates.value.slice(0, visibleCertCount.value),
@@ -311,7 +331,10 @@ onMounted(async () => {
   }
 })
 
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  resizeObserver?.disconnect()
+})
 </script>
 
 <style scoped src="./Certifications.css"></style>

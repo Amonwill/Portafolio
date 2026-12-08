@@ -8,6 +8,10 @@
 }
 
 .projects-section {
+  /* Ancho completo (hasta 1320px) aunque haya pocos proyectos: con margin auto en una columna
+     flex, la sección se encogería al ancho de su contenido. */
+  width: 100%;
+  box-sizing: border-box;
   max-width: 1320px;
   margin: 2.5rem auto;
   padding: 2rem 1rem;
@@ -37,30 +41,6 @@
   color: var(--text-main, #fff);
   opacity: 0.7;
   margin-top: 1.5rem;
-}
-
-.project-fade-enter-active,
-.project-fade-leave-active,
-.project-fade-move {
-  transition: opacity 0.35s ease, transform 0.35s ease;
-}
-
-.project-fade-enter-from,
-.project-fade-leave-to {
-  opacity: 0;
-  transform: scale(0.96);
-}
-
-.project-fade-leave-active {
-  position: absolute;
-  width: inherit;
-}
-.projects-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 3), minmax(0, 380px));
-  justify-content: center;
-  gap: 3rem 2.6rem;
-  align-items: stretch;
 }
 
 .project-card {
@@ -177,18 +157,100 @@ a.project-card {
   display: inline-block;
 }
 
-@media (max-width: 1200px) {
-  .projects-grid { gap: 2.4rem 2rem; }
-}
 @media (max-width: 900px) {
-  .projects-grid { gap: 1.8rem 1.6rem; }
   .project-img-banner { height: 175px; }
 }
 @media (max-width: 600px) {
   .projects-section { padding: .5rem; }
-  .projects-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.3rem;
-  }
   .project-img-banner { height: 110px; }
+}
+
+/* ======= Cuadrícula de proyectos ======= */
+/*
+ * Columnas fijas según el ancho (3 / 2 / 1). Las filas incompletas se centran,
+ * así que filtrar no cambia el número de columnas: las tarjetas solo se reacomodan.
+ */
+.projects-grid-wrap {
+  transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Durante el cambio de altura: recorta lo que sobresale, con margen para el brillo de las tarjetas. */
+.projects-grid-wrap.is-animating {
+  overflow: clip;
+  overflow-clip-margin: 2.5rem;
+}
+
+.projects-grid {
+  --cols: 3;
+  --gap-x: 2.6rem;
+  position: relative; /* referencia para las tarjetas que salen */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 3rem var(--gap-x);
+}
+
+.projects-grid > .project-card {
+  /* border-box: el ancho incluye el borde, así 2 o 3 tarjetas caben exactas en la fila. */
+  box-sizing: border-box;
+  flex: 0 0 min(382px, calc((100% - (var(--cols) - 1) * var(--gap-x)) / var(--cols)));
+}
+
+@media (max-width: 1200px) {
+  .projects-grid { --gap-x: 2rem; row-gap: 2.4rem; }
+}
+
+@media (max-width: 900px) {
+  .projects-grid { --cols: 2; --gap-x: 1.6rem; row-gap: 1.8rem; }
+}
+
+@media (max-width: 600px) {
+  .projects-grid { --cols: 1; --gap-x: 1.3rem; row-gap: 1.3rem; }
+  .projects-grid > .project-card { flex-basis: 100%; }
+}
+
+/* ======= Animación al filtrar ======= */
+/* Selectores más específicos que .project-card para que su transition de hover no las pise. */
+
+/* Las que se quedan se deslizan a su nuevo lugar. */
+.projects-grid > .project-card.project-fade-move {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Las nuevas aparecen escalonadas, una tras otra. */
+.projects-grid > .project-card.project-fade-enter-active {
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(0.12s + min(var(--i, 0), 5) * 0.06s);
+}
+
+/* Las que salen se desvanecen rápido, fijas en su sitio (ver pinLeaving en Projects.vue). */
+.projects-grid > .project-card.project-fade-leave-active {
+  position: absolute;
+  margin: 0;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+  pointer-events: none;
+}
+
+.projects-grid > .project-card.project-fade-enter-from {
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+}
+
+.projects-grid > .project-card.project-fade-leave-to {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projects-grid-wrap,
+  .projects-grid > .project-card.project-fade-move,
+  .projects-grid > .project-card.project-fade-enter-active,
+  .projects-grid > .project-card.project-fade-leave-active {
+    transition: none;
+  }
 }
