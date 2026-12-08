@@ -67,47 +67,52 @@
           type="button"
           class="filter-pill filter-pill--area"
           :class="{ 'filter-pill--active': activeArea === a.value }"
+          :aria-pressed="activeArea === a.value"
           @click="setArea(a.value)"
         >
           {{ a.label }}
         </button>
       </div>
 
-      <div v-if="displayedCertifications.length > 0" class="certifications-grid">
-        <div
-          v-for="cert in displayedCertifications"
-          :key="cert._id"
-          class="cert-card card-hover-effect"
-          :class="{ 'is-disabled': !cert.visual }"
-          :role="cert.visual ? 'button' : undefined"
-          :tabindex="cert.visual ? 0 : undefined"
-          @click="cert.visual && abrirModal(cert)"
-          @keydown.enter.prevent="cert.visual && abrirModal(cert)"
-          @keydown.space.prevent="cert.visual && abrirModal(cert)"
-        >
-          <div class="cert-img-banner" :class="{ 'cert-img-banner--pdf': cert.visual?.type === 'pdf' }">
-            <img
-              v-if="cert.visual?.type === 'image'"
-              :src="cert.visual.src"
-              :alt="cert.title"
-              loading="lazy"
-              decoding="async"
-            />
-            <template v-else-if="cert.visual?.type === 'pdf'">
-              <i class="fas fa-file-pdf"></i>
-              <span class="pdf-label">PDF</span>
-            </template>
-            <i v-else class="fas fa-certificate"></i>
-          </div>
-          <div class="cert-info">
-            <div class="cert-header-meta">
-              <p class="cert-category">{{ t('certifications.certificate').toLocaleUpperCase() }}</p>
-              <span v-if="cert.area" class="cert-area">{{ label('certifications.area', cert.area) }}</span>
-              <span class="cert-year">{{ cert.year }}</span>
+      <!-- Al filtrar o con "ver más / ver menos", las tarjetas se animan (ver useListTransition). -->
+      <div v-if="displayedCertifications.length > 0" ref="certWrap" class="list-anim-wrap">
+        <transition-group name="list" tag="div" class="certifications-grid list-anim" @before-leave="pinLeaving">
+          <div
+            v-for="(cert, index) in displayedCertifications"
+            :key="cert._id"
+            :style="{ '--i': index }"
+            class="cert-card card-hover-effect"
+            :class="{ 'is-disabled': !cert.visual }"
+            :role="cert.visual ? 'button' : undefined"
+            :tabindex="cert.visual ? 0 : undefined"
+            @click="cert.visual && abrirModal(cert)"
+            @keydown.enter.prevent="cert.visual && abrirModal(cert)"
+            @keydown.space.prevent="cert.visual && abrirModal(cert)"
+          >
+            <div class="cert-img-banner" :class="{ 'cert-img-banner--pdf': cert.visual?.type === 'pdf' }">
+              <img
+                v-if="cert.visual?.type === 'image'"
+                :src="cert.visual.src"
+                :alt="cert.title"
+                loading="lazy"
+                decoding="async"
+              />
+              <template v-else-if="cert.visual?.type === 'pdf'">
+                <i class="fas fa-file-pdf"></i>
+                <span class="pdf-label">PDF</span>
+              </template>
+              <i v-else class="fas fa-certificate"></i>
             </div>
-            <h3 class="cert-title">{{ cert.title }}</h3>
+            <div class="cert-info">
+              <div class="cert-header-meta">
+                <p class="cert-category">{{ t('certifications.certificate').toLocaleUpperCase() }}</p>
+                <span v-if="cert.area" class="cert-area">{{ label('certifications.area', cert.area) }}</span>
+                <span class="cert-year">{{ cert.year }}</span>
+              </div>
+              <h3 class="cert-title">{{ cert.title }}</h3>
+            </div>
           </div>
-        </div>
+        </transition-group>
       </div>
 
       <p v-else class="no-results">{{ t('certifications.empty') }}</p>
@@ -148,6 +153,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import { useLocale } from '../../composables/useLocale'
 import { useWindowWidth } from '../../composables/useWindowWidth'
 import { useFocusTrap } from '../../composables/useFocusTrap'
+import { useListTransition } from '../../composables/useListTransition'
 import { SECTIONS } from '../../config/sections'
 import { fetchCertifications } from '../../lib/queries'
 import { urlFor } from '../../lib/sanity'
@@ -261,9 +267,16 @@ watch(certStep, (step) => {
   visibleCertCount.value = step
 })
 
+// --- Animación de la cuadrícula (filtro por área y ver más / ver menos) ---
+const certWrap = ref<HTMLElement | null>(null)
+const { pinLeaving, run } = useListTransition(certWrap, '.cert-card')
+
 const setArea = (value: string) => {
-  activeArea.value = value
-  visibleCertCount.value = certStep.value
+  if (value === activeArea.value) return
+  run(() => {
+    activeArea.value = value
+    visibleCertCount.value = certStep.value
+  })
 }
 
 // --- Cinta de insignias ---
@@ -301,9 +314,9 @@ const displayedCertifications = computed(() =>
 )
 const hasMoreCerts = computed(() => visibleCertCount.value < areaFilteredCertificates.value.length)
 const hasLessCerts = computed(() => visibleCertCount.value > certStep.value)
-const showMoreCerts = () => (visibleCertCount.value += certStep.value)
+const showMoreCerts = () => run(() => (visibleCertCount.value += certStep.value))
 const showLessCerts = () =>
-  (visibleCertCount.value = Math.max(certStep.value, visibleCertCount.value - certStep.value))
+  run(() => (visibleCertCount.value = Math.max(certStep.value, visibleCertCount.value - certStep.value)))
 
 // --- Modal ---
 const certificadoSeleccionado = ref<CertView | null>(null)

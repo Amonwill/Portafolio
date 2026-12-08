@@ -21,8 +21,8 @@
     </div>
 
     <!-- El contenedor anima su altura al filtrar, para que lo de abajo no salte. -->
-    <div ref="gridWrap" class="projects-grid-wrap">
-      <transition-group name="project-fade" tag="div" class="projects-grid" @before-leave="pinLeaving">
+    <div ref="gridWrap" class="projects-grid-wrap list-anim-wrap">
+      <transition-group name="list" tag="div" class="projects-grid list-anim" @before-leave="pinLeaving">
         <RouterLink
           class="project-card glass-card"
           v-for="(proj, index) in filteredProjects"
@@ -59,11 +59,12 @@
 
 <script setup lang="ts">
 import SectionHeader from '../base/SectionHeader.vue'
-import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ProjectModal from './ProjectModal.vue'
 import TechIcon from './TechIcon.vue'
 import { PROJECT_TYPES } from './projectTypes'
+import { useListTransition } from '../../composables/useListTransition'
 import { useLocale } from '../../composables/useLocale'
 import { SECTIONS } from '../../config/sections'
 import { fetchProjects } from '../../lib/queries'
@@ -98,64 +99,14 @@ const filteredProjects = computed(() =>
     : projects.value.filter((p) => p.projectType === activeFilter.value),
 )
 
-// --- Animación del filtro ---
+// --- Animación del filtro (ver composables/useListTransition.ts) ---
 // Las columnas las fija el CSS según el ancho (3 / 2 / 1) y la fila se centra, así que
 // cambiar de filtro solo mueve tarjetas: no rehace la cuadrícula.
 const gridWrap = ref<HTMLElement | null>(null)
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const { pinLeaving, run } = useListTransition(gridWrap, '.project-card')
 
-// Posición de cada tarjeta justo antes de filtrar. Se mide todo de una vez: si se midiera
-// al irse cada una, las demás ya se habrían recolocado y las que salen saltarían.
-type Box = { left: number; top: number; width: number; height: number }
-let lastPositions = new WeakMap<Element, Box>()
-const measureCards = () => {
-  lastPositions = new WeakMap()
-  gridWrap.value?.querySelectorAll<HTMLElement>('.project-card').forEach((el) => {
-    lastPositions.set(el, { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight })
-  })
-}
-
-/** La tarjeta que sale se queda fija donde estaba mientras se desvanece. */
-const pinLeaving = (node: Element) => {
-  const el = node as HTMLElement
-  const box = lastPositions.get(el)
-  if (!box) return
-  el.style.left = `${box.left}px`
-  el.style.top = `${box.top}px`
-  el.style.width = `${box.width}px`
-  el.style.height = `${box.height}px`
-}
-
-/** Cambia de filtro animando la altura de la sección de su valor actual al nuevo. */
-const setFilter = async (value: Filter) => {
-  if (value === activeFilter.value) return
-  const wrap = gridWrap.value
-  if (!wrap || reducedMotion()) {
-    activeFilter.value = value
-    return
-  }
-  measureCards()
-  const from = wrap.offsetHeight
-  wrap.style.height = `${from}px`
-  activeFilter.value = value
-  await nextTick()
-  wrap.style.height = 'auto'
-  const to = wrap.offsetHeight
-  wrap.style.height = `${from}px`
-  void wrap.offsetHeight // aplica la altura inicial antes de animar
-  // Si la sección se encoge, espera a que las tarjetas que salen se desvanezcan;
-  // mientras tanto recorta lo que sobresale para que no se encime con la sección de abajo.
-  wrap.style.transitionDelay = to < from ? '0.18s' : '0s'
-  wrap.classList.add('is-animating')
-  wrap.style.height = `${to}px`
-  const done = () => {
-    wrap.style.height = ''
-    wrap.style.transitionDelay = ''
-    wrap.classList.remove('is-animating')
-    wrap.removeEventListener('transitionend', done)
-  }
-  wrap.addEventListener('transitionend', done)
-  window.setTimeout(done, 900) // por si transitionend no llega
+const setFilter = (value: Filter) => {
+  if (value !== activeFilter.value) run(() => (activeFilter.value = value))
 }
 
 // --- URL de cada proyecto: /projects/<slug> ---

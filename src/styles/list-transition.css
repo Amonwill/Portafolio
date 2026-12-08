@@ -1,0 +1,60 @@
+/*
+ * Animación al filtrar o paginar tarjetas (Proyectos y Certificados).
+ * Ver composables/useListTransition.ts. Selectores con varias clases para que
+ * la `transition` del hover de cada tarjeta no pise la de entrada/salida.
+ */
+.list-anim-wrap {
+  transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Durante el cambio de altura: recorta lo que sobresale, con margen para el brillo de las tarjetas. */
+.list-anim-wrap.is-animating {
+  overflow: clip;
+  overflow-clip-margin: 2.5rem;
+}
+
+.list-anim-wrap .list-anim {
+  position: relative; /* referencia para las tarjetas que salen */
+}
+
+/* Las que se quedan se deslizan a su nuevo lugar. */
+.list-anim-wrap .list-anim > .list-move {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Las nuevas aparecen escalonadas, una tras otra. */
+.list-anim-wrap .list-anim > .list-enter-active {
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(0.12s + min(var(--i, 0), 5) * 0.06s);
+}
+
+/* Las que salen se desvanecen rápido, fijas en su sitio. */
+.list-anim-wrap .list-anim > .list-leave-active {
+  position: absolute;
+  margin: 0;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+  pointer-events: none;
+}
+
+.list-anim-wrap .list-anim > .list-enter-from {
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+}
+
+.list-anim-wrap .list-anim > .list-leave-to {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-anim-wrap,
+  .list-anim-wrap .list-anim > .list-move,
+  .list-anim-wrap .list-anim > .list-enter-active,
+  .list-anim-wrap .list-anim > .list-leave-active {
+    transition: none;
+  }
+}
